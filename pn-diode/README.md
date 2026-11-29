@@ -49,6 +49,20 @@ The dashed line is an n = 1 diode with the fitted I0. It is not Atlas output.
 
 The other graphs are in `figures/plots/`.
 
+## Tonyplot screenshots
+
+These are screenshots taken straight from Tonyplot, before any Python processing. Atlas gives the cathode current, which has the opposite sign to the anode current in the CSV files and in the Python graphs. That is why the forward current is negative in the first screenshot.
+
+![Forward I-V from pn_forward.log](figures/atlas-screenshots/1_forward_IV_tonyplot.png)
+
+![Reverse I-V from pn_reverse.log](figures/atlas-screenshots/2_reverse_IV_tonyplot.png)
+
+![Absolute net doping](figures/atlas-screenshots/3_abs_net_doping_tonyplot.png)
+
+![Net doping, p type on top and n type below](figures/atlas-screenshots/4_net_doping_tonyplot.png)
+
+![Mesh](figures/atlas-screenshots/5_mesh_tonyplot.png)
+
 ## Folders
 
 | Folder | Contents |
@@ -56,6 +70,7 @@ The other graphs are in `figures/plots/`.
 | `atlas/` | The Atlas deck |
 | `data/` | CSV files taken from the Atlas log and structure outputs |
 | `figures/plots/` | Graphs made with Python from the CSV files |
+| `figures/atlas-screenshots/` | Tonyplot screenshots of the I-V curves, doping and mesh |
 | `scripts/` | Plotting script and requirements |
 
 ## How to run
