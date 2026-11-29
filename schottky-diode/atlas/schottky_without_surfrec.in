@@ -1,0 +1,37 @@
+# Si Schottky diode, first run: contact WITHOUT surf.rec (kept for comparison)
+# Run this deck first. It writes schottky_forward.log.
+go atlas
+title Si Schottky diode
+
+mesh space.mult=1.0
+x.mesh loc=0.0 spac=0.5
+x.mesh loc=2.0 spac=0.5
+y.mesh loc=0.0 spac=0.005
+y.mesh loc=0.3 spac=0.05
+y.mesh loc=2.0 spac=0.2
+
+region num=1 material=silicon
+
+electrode name=anode top
+electrode name=cathode bottom
+
+doping uniform conc=5e16 n.type
+doping uniform conc=1e20 n.type y.min=1.7 y.max=2.0
+
+# Barrier = work function - Si affinity (about 4.97 - 4.17 = 0.8 eV)
+contact name=anode workfun=4.97
+
+models conmob fldmob srh auger bgn print
+method newton trap maxtraps=10
+
+output con.band val.band
+solve init
+save outf=schottky_eq.str
+
+log outf=schottky_forward.log
+solve vanode=0.05 vstep=0.05 vfinal=1.0 name=anode
+log off
+
+tonyplot schottky_eq.str
+tonyplot schottky_forward.log
+quit

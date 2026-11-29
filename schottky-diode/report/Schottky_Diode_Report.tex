@@ -1,0 +1,270 @@
+\documentclass[11pt,a4paper]{article}
+% Keep creation dates and times out of the PDF file information.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\usepackage[margin=2.4cm,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,graphicx,booktabs,tabularx,xcolor,listings,float,caption,fancyhdr}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=2pt}
+\definecolor{accent}{RGB}{24,62,110}
+\lstset{basicstyle=\ttfamily\footnotesize,frame=single,rulecolor=\color{black!30},backgroundcolor=\color{black!3},
+  commentstyle=\color{green!35!black},morecomment=[l]{\#},columns=fullflexible,keepspaces=true,breaklines=true,numbers=left,
+  numberstyle=\tiny\color{black!50},numbersep=6pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.22}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Silicon Schottky Diode: TCAD Simulation}
+\fancyfoot[C]{\small\thepage}
+% To show an author name on the first page, type it between the braces.
+\newcommand{\reportauthor}{Masiath Ibna Jamil}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\atlasfig}[3]{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{../figures/atlas/#1}\caption{#2}\label{#3}\end{figure}}
+\newcommand{\plotfig}[3]{\begin{figure}[H]\centering\includegraphics[width=0.78\linewidth]{../figures/plots/#1}\caption{#2}\label{#3}\end{figure}}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\color{accent}\LARGE\bfseries TCAD Simulation of a Silicon Schottky Diode\\[4pt]
+\Large Forward characteristics in Silvaco Atlas}\\[10pt]
+\ifx\reportauthor\empty\else{\large\reportauthor\par}\fi
+\end{center}
+
+\begin{abstract}
+\noindent This report covers a Silvaco Atlas simulation of a silicon Schottky diode from 0.05 to 1.0~V. The diode has an n-type drift region and an intended barrier of 0.80~eV. Two runs were compared, one without and one with the \code{surf.rec} parameter on the anode contact. With \code{surf.rec}, the low-voltage current gives an ideality factor of 1.000 and an apparent barrier of 0.804~eV. Without it, the low-voltage current is about 5.6 times higher and the apparent barrier is 0.759~eV, but the ideality factor is still close to 1. At 1.0~V the corrected run gives 291~$\mu$A, and series resistance has a strong effect at this point. The equilibrium barrier, built-in voltage and surface field are close to the analytical estimates. All of these are simulation results that have not been compared with a measured device.
+\end{abstract}
+
+\vspace{4pt}
+{\setlength{\parskip}{0pt}\setcounter{tocdepth}{1}\tableofcontents}
+\newpage
+
+\section{Introduction}
+A Schottky diode is a rectifying junction between a metal and a semiconductor. In the n-type version, the forward current is carried mainly by electrons crossing the metal-semiconductor barrier. Compared with a silicon PN junction diode of similar size, it usually conducts at a lower forward voltage and stores little minority-carrier charge \cite{sze,neamen}.
+
+In this work, a silicon Schottky diode is built in Atlas to get its forward I-V curve. The effect of the contact boundary condition is studied next. The ideality factor and barrier are then extracted from the simulated current, and the internal solution at 0~V is compared with simple theory.
+
+\section{Background theory}
+\subsection{Barrier and depletion region}
+For an ideal metal on n-type silicon, the barrier height is the metal work function minus the electron affinity of silicon:
+\begin{equation}
+\phi_{Bn}=\phi_m-\chi=4.97-4.17=0.80~\text{eV}.
+\end{equation}
+This ideal relation leaves out interface states, which can strongly affect the barrier of a real contact. The calculations below use $T=300$~K, $N_D=5\times10^{16}$~cm$^{-3}$ and an assumed conduction band density of states $N_C=2.8\times10^{19}$~cm$^{-3}$. Deep in the silicon,
+\begin{equation}
+\phi_n=\frac{kT}{q}\ln\!\left(\frac{N_C}{N_D}\right)=0.164~\text{V}, \qquad V_{bi}=\phi_{Bn}-\phi_n=0.636~\text{V}.
+\end{equation}
+The zero-bias depletion width and the peak field, which is at the metal surface, are
+\begin{equation}
+W=\sqrt{\frac{2\varepsilon_sV_{bi}}{qN_D}}=0.129~\mu\text{m}, \qquad
+E_{max}=\sqrt{\frac{2qN_D\,(V_{bi}-kT/q)}{\varepsilon_s}}=96.8~\text{kV/cm}.
+\end{equation}
+Here $\varepsilon_s=11.8\,\varepsilon_0$.
+
+\subsection{Thermionic emission}
+The ideal thermionic emission current is \cite{sze}
+\begin{equation}
+I=I_s\left(e^{qV/kT}-1\right), \qquad I_s=A\,A^{*}T^2e^{-q\phi_{Bn}/kT}.
+\end{equation}
+This report assumes an effective Richardson constant $A^{*}=110$~A\,cm$^{-2}$\,K$^{-2}$. The contact area $A$ is $2\times10^{-8}$~cm$^2$, which is the 2~$\mu$m device width times the 1~$\mu$m default depth of a two-dimensional simulation. For $\phi_{Bn}=0.80$~eV this gives $I_s=7.20\times10^{-15}$~A.
+
+For a real forward curve, the exponential term is often written as $e^{qV/nkT}$, where $n$ is the ideality factor. At higher current, part of the applied voltage drops across the series resistance $R_s$, so the junction receives only $V-IR_s$. The logarithmic I-V curve then bends over.
+
+\subsection{The contact boundary condition}
+Thermionic emission limits how fast electrons can cross between the metal and the semiconductor. A drift-diffusion simulator can apply this limit as a finite surface recombination velocity at the contact. The matching thermionic velocity is
+\begin{equation}
+v_R=\frac{A^{*}T^2}{qN_C}\approx 2.2\times10^{6}~\text{cm/s}.
+\end{equation}
+In Atlas, the \code{surf.rec} parameter of the \code{contact} statement enables a finite surface recombination velocity \cite{atlas}. Without it, the contact does not apply this finite-velocity limit. Nandini Devi et al.\ also report that, for modelling pure thermionic emission, surface recombination velocity models are preferable to the Atlas thermionic option \cite{devi}. Only the abstract of that study was consulted.
+
+\section{Device structure and simulation setup}
+\begin{table}[H]\centering
+\caption{Device and simulation parameters.}
+\begin{tabular}{@{}ll@{}}\toprule
+Parameter & Value\\\midrule
+Material & silicon\\
+Width $\times$ depth & 2~$\mu$m $\times$ 2~$\mu$m\\
+Drift region & n type, $N_D=5\times10^{16}$~cm$^{-3}$\\
+Bottom layer & added n-type doping of $1\times10^{20}$~cm$^{-3}$ for $y=1.7$ to 2.0~$\mu$m\\
+Anode (top) & Schottky contact, work function 4.97~eV\\
+Cathode (bottom) & ohmic by default\\
+Forward sweep & 0.05 to 1.0~V in 0.05~V steps\\
+Software & Atlas 5.26.1.R, TonyPlot 3.10.18.R\\
+\bottomrule\end{tabular}
+\end{table}
+The $y$ axis points downward, so $y=0$ is the anode surface. The material view in Figure~\ref{fig:mat} shows only silicon and a conductor, because the whole semiconductor is silicon.
+\atlasfig{material_view}{Atlas material view from the first run. The geometry is the same in both runs.}{fig:mat}
+
+\subsection{Doping profile and mesh}
+Figure~\ref{fig:dop} shows the magnitude of the net doping. The key gives powers of ten: 16.7 corresponds to $5\times10^{16}$~cm$^{-3}$ and 20 to $10^{20}$~cm$^{-3}$.
+\atlasfig{net_doping}{Absolute net doping from Atlas for the corrected run.}{fig:dop}
+In the deck, the heavily doped layer starts at 1.7~$\mu$m, but in the plot the colour changes gradually from about 1.65 to 1.80~$\mu$m. There is no mesh point at 1.7~$\mu$m. In the saved structure, the neighbouring points are at 1.623~$\mu$m, with $5\times10^{16}$~cm$^{-3}$, and at 1.802~$\mu$m, with about $10^{20}$~cm$^{-3}$, so the colour band is drawn between these two mesh points (Figure~\ref{fig:mesh}). A finer mesh near 1.7~$\mu$m would give a sharper step.
+\plotfig{7_doping_profile}{Donor doping defined in the deck and the values stored at the Atlas mesh points.}{fig:mesh}
+
+\section{Atlas input deck}
+\subsection{Complete corrected deck}
+\lstinputlisting{../atlas/schottky_diode.in}
+
+\subsection{Explanation}
+\textbf{Mesh.} The smallest vertical spacing, 0.005~$\mu$m, is at the anode surface, which is where the barrier and the strong field are. The mesh gets coarser with depth.
+
+\textbf{Structure and doping.} The deck defines one silicon region with electrodes on its top and bottom edges. The first \code{doping} statement dopes the whole region. The second adds a heavily doped layer near the cathode.
+
+\textbf{Contact.} \code{workfun=4.97} sets the anode work function. \code{surf.rec} enables the finite surface recombination velocity. The deck does not give a value for the velocity or the Richardson constant, so Atlas determines them from its defaults.
+
+\textbf{Models.} \code{conmob} and \code{fldmob} make the mobility depend on doping and electric field. \code{srh} and \code{auger} add recombination, and \code{bgn} includes band gap narrowing. No lifetime is set in the deck, so default values apply. The deck does not request barrier lowering, tunnelling, impact ionisation or the \code{thermionic} contact option.
+
+\textbf{Solution.} \code{solve init} finds the equilibrium solution, which is saved with the band edges. The \code{log} file stores terminal voltages and currents during the forward sweep. The final \code{tonyplot -overlay} line draws the old and new curves together. It needs the log from the first run in the same folder.
+
+The first-run deck is included separately as \code{atlas/schottky\_without\_surfrec.in}. Its contact line is \code{contact name=anode workfun=4.97}.
+
+\section{Forward I-V results}
+Here, current means the magnitude of the terminal current. The raw cathode current is negative in forward bias because of its sign convention. The values come from the Atlas log files.
+
+\subsection{Corrected diode}
+\atlasfig{forward_with_surfrec}{TonyPlot forward curve with \code{surf.rec}, showing cathode current.}{fig:fw}
+\plotfig{1_forward_IV_linear}{Forward current magnitude with \code{surf.rec}, plotted from the log data.}{fig:lin}
+On a linear scale, the current looks close to zero up to about 0.45~V and then starts to rise. It is 1.45~$\mu$A at 0.50~V, 23.4~$\mu$A at 0.60~V, 146~$\mu$A at 0.80~V and 291~$\mu$A at 1.00~V. The turn-on voltage that seems visible on a graph therefore depends on the current scale. At high voltage the curve is nearly a straight line, as expected when series resistance has a large effect.
+
+\subsection{Effect of \texttt{surf.rec}}
+\atlasfig{forward_without_surfrec}{TonyPlot forward curve from the first run, without \code{surf.rec}.}{fig:old}
+\atlasfig{overlay}{TonyPlot overlay of the two runs. Red is without \code{surf.rec} and green is with it.}{fig:ov}
+\plotfig{2_surfrec_comparison_linear}{Comparison of the two runs on a linear scale.}{fig:cmp}
+\begin{table}[H]\centering
+\caption{Effect of \code{surf.rec} on the forward current.}\label{tab:eff}
+\begin{tabular}{@{}cccc@{}}\toprule
+Voltage (V) & Without & With & Ratio, without/with\\\midrule
+0.30 & 3.82 nA & 0.683 nA & 5.60\\
+0.50 & 6.22 $\mu$A & 1.45 $\mu$A & 4.30\\
+0.60 & 44.4 $\mu$A & 23.4 $\mu$A & 1.90\\
+0.80 & 174 $\mu$A & 146 $\mu$A & 1.19\\
+1.00 & 318 $\mu$A & 291 $\mu$A & 1.09\\
+\bottomrule\end{tabular}
+\end{table}
+At low voltage the contact controls the current, and the ratio stays nearly constant. At high voltage the ratio falls because series resistance takes a growing share of the applied voltage. To reach the same high current, the corrected run needs about 0.04~V more.
+
+At low voltage, a factor of 5.6 corresponds to an effective velocity of roughly $5.6\,v_R\approx1.2\times10^{7}$~cm/s for the first run, under the assumed $A^{*}$ and $N_C$. This is of the same order as the saturation velocity in silicon. This fits the idea that the first run was limited by carrier transport near the contact, and not by the slower thermionic emission velocity. No separate simulation was run to test this explanation.
+
+\subsection{Logarithmic scale}
+\plotfig{3_forward_IV_log}{Forward current on a logarithmic scale. The dashed line is ideal thermionic emission theory, not an Atlas result.}{fig:log}
+The low-voltage current, which is hard to see on the linear plot, is clear on the logarithmic one. Both runs give straight lines in this range. The corrected run lies close to the ideal theory line. Between 0.10 and 0.40~V it is 13 to 14\% below that estimate, which uses the assumed value of $A^{*}$. Above about 0.5~V the simulated curves bend away from the ideal exponential.
+
+\section{Parameter extraction}
+\subsection{Ideality factor}
+The local ideality factor between two neighbouring bias points is
+\begin{equation}
+n=\frac{\Delta V}{(kT/q)\,\Delta(\ln I)}, \qquad kT/q=0.025852~\text{V}.
+\end{equation}
+\plotfig{4_ideality_factor}{Local ideality factor calculated from the log data.}{fig:n}
+The corrected run gives $n$ close to 1.000 over the main low-voltage region. The first point is below 1 because $\ln I$ is used where the $-1$ term in the diode equation still matters. At high voltage the calculated value rises to about 14. The rise is mainly caused by series resistance, so this value should not be reported as the ideality factor of the junction.
+
+\subsection{Barrier height}
+A straight line was fitted to $\ln I$ against $V$ using the points from 0.15 to 0.35~V. Its slope gives $n$ and its intercept gives $I_s$. The apparent barrier is then
+\begin{equation}
+\phi_B=\frac{kT}{q}\ln\!\left(\frac{AA^{*}T^2}{I_s}\right).
+\end{equation}
+For the barrier values, $I_s$ was calculated from the same points with $n=1$. Using the fitted intercept instead changes the barrier by less than 1~meV.
+\begin{table}[H]\centering
+\caption{Values extracted from the low-voltage current.}\label{tab:ext}
+\begin{tabular}{@{}lcc@{}}\toprule
+Quantity & Without \code{surf.rec} & With \code{surf.rec}\\\midrule
+Ideality factor $n$ & 1.001 & 1.000\\
+Saturation current $I_s$ (A), $n=1$ & $3.49\times10^{-14}$ & $6.23\times10^{-15}$\\
+Apparent barrier (eV) & 0.759 & 0.804\\
+Difference from 0.80 eV (meV) & $-41$ & $+4$\\
+\bottomrule\end{tabular}
+\end{table}
+The corrected run gives a barrier close to the value set by the contact work function. This is only a consistency check of the simulation, not an independent measurement. A 20\% change in the assumed $A^{*}$ changes the extracted barrier by about 5~meV. The table also shows that the ideality factor alone did not reveal the difference. It was close to 1 even in the first run, where the contact setup differed from the intended thermionic model.
+
+\subsection{Series resistance}
+From the points at 0.95 and 1.00~V, the slope of the corrected curve is $dV/dI=1.37$~k$\Omega$. The junction's own differential resistance, $kT/qI$, is about 89~$\Omega$ at 1.0~V. Subtracting it gives an estimate of $R_s\approx1.28$~k$\Omega$. This assumes an ideal junction in series with a constant resistance.
+
+A hand estimate for a uniform silicon region of length $1.7-W\approx1.57~\mu$m is about 1.0~k$\Omega$, using an Arora mobility of 955~cm$^2$/Vs \cite{arora}. The two values have the same order of magnitude. The hand estimate ignores field-dependent mobility, the change in depletion width with bias and the mesh-smeared transition into the heavily doped layer. These effects were not separated.
+
+\section{Equilibrium solution}
+The profiles below were read from the Atlas structure file along the vertical line $x=1.0~\mu$m. The two runs have identical stored data at 0~V.
+\plotfig{5_band_diagram_0V}{Atlas band diagram near the anode at 0~V.}{fig:band}
+The conduction band is highest at the metal surface and becomes flat within about 0.2~$\mu$m. The Fermi level is flat, as it must be in equilibrium.
+\plotfig{6_electric_field_0V}{Atlas electric field magnitude near the anode at 0~V.}{fig:field}
+The field is largest at the surface and falls almost linearly through most of the depletion region. The smooth tail differs from the sharp edge assumed by the depletion approximation.
+\plotfig{8_electron_concentration_0V}{Atlas electron concentration over the full depth at 0~V.}{fig:ne}
+Electrons are strongly depleted at the surface. Their concentration returns to the donor level in the drift region and rises in the heavily doped layer. The straight segment between 1.62 and 1.80~$\mu$m only joins two mesh points, so it does not show a resolved profile.
+\begin{table}[H]\centering
+\caption{Equilibrium values compared with analytical estimates.}
+\begin{tabular}{@{}lcc@{}}\toprule
+Quantity & Atlas & Theory\\\midrule
+$E_C-E_F$ at the surface (eV) & 0.799 & 0.800\\
+$E_C-E_F$ at $y=1.0~\mu$m (eV) & 0.164 & 0.164\\
+Built-in voltage (V) & 0.635 & 0.636\\
+Surface field (kV/cm) & 95.0 & 96.8\\
+\bottomrule\end{tabular}
+\end{table}
+The depletion width of about 0.13~$\mu$m is calculated from the built-in voltage. It is not a separate Atlas output. The energies are expected to agree closely because the theory uses the same barrier and doping.
+
+\section{Limitations and future work}
+\begin{itemize}
+\item Only forward bias was simulated. Reverse leakage and breakdown were not studied.
+\item Image-force barrier lowering and tunnelling were not enabled.
+\item The surface recombination velocity and Richardson constant used by Atlas were not set or separately checked.
+\item No mesh convergence study was done. The doping step at 1.7~$\mu$m is not resolved sharply.
+\item The effect of temperature was not studied.
+\item No measured device data were used.
+\end{itemize}
+The next thing to do is to add mesh lines around 1.7~$\mu$m and check that the current stops changing. A reverse sweep can come after that, followed by barrier lowering and tunnelling, studied one at a time. Before each run, the model settings should be checked in the Atlas manual.
+
+\section{Conclusion}
+A silicon Schottky diode was simulated in Silvaco Atlas. Adding \code{surf.rec} to the anode contact changed the low-voltage current by a factor of about 5.6. With this parameter, the extracted ideality factor was 1.000 and the apparent barrier was 0.804~eV, which agrees with the 0.80~eV set in the model. Series resistance strongly affected the current at high voltage, and the current reached 291~$\mu$A at 1.0~V. The equilibrium results agreed well with simple theory. The first run also looked like a normal diode, so the contact boundary condition needs to be checked carefully.
+
+\appendix
+\section{Forward current data}
+\begin{table}[H]\centering\small
+\renewcommand{\arraystretch}{1.1}
+\caption{Current magnitudes from the two Atlas log files.}
+\begin{tabular}{@{}cccc@{}}\toprule
+Voltage (V) & Without \code{surf.rec} (A) & With \code{surf.rec} (A) & Ratio\\\midrule
+0.05 & $2.088\times10^{-13}$ & $3.743\times10^{-14}$ & 5.58\\
+0.10 & $1.649\times10^{-12}$ & $2.941\times10^{-13}$ & 5.61\\
+0.15 & $1.159\times10^{-11}$ & $2.063\times10^{-12}$ & 5.62\\
+0.20 & $8.024\times10^{-11}$ & $1.428\times10^{-11}$ & 5.62\\
+0.25 & $5.541\times10^{-10}$ & $9.874\times10^{-11}$ & 5.61\\
+0.30 & $3.821\times10^{-9}$ & $6.825\times10^{-10}$ & 5.60\\
+0.35 & $2.629\times10^{-8}$ & $4.717\times10^{-9}$ & 5.57\\
+0.40 & $1.794\times10^{-7}$ & $3.255\times10^{-8}$ & 5.51\\
+0.45 & $1.170\times10^{-6}$ & $2.226\times10^{-7}$ & 5.26\\
+0.50 & $6.220\times10^{-6}$ & $1.446\times10^{-6}$ & 4.30\\
+0.55 & $2.075\times10^{-5}$ & $7.422\times10^{-6}$ & 2.80\\
+0.60 & $4.439\times10^{-5}$ & $2.337\times10^{-5}$ & 1.90\\
+0.65 & $7.340\times10^{-5}$ & $4.807\times10^{-5}$ & 1.53\\
+0.70 & $1.054\times10^{-4}$ & $7.793\times10^{-5}$ & 1.35\\
+0.75 & $1.392\times10^{-4}$ & $1.110\times10^{-4}$ & 1.25\\
+0.80 & $1.740\times10^{-4}$ & $1.459\times10^{-4}$ & 1.19\\
+0.85 & $2.095\times10^{-4}$ & $1.819\times10^{-4}$ & 1.15\\
+0.90 & $2.454\times10^{-4}$ & $2.182\times10^{-4}$ & 1.12\\
+0.95 & $2.814\times10^{-4}$ & $2.548\times10^{-4}$ & 1.10\\
+1.00 & $3.175\times10^{-4}$ & $2.914\times10^{-4}$ & 1.09\\
+\bottomrule\end{tabular}
+\end{table}
+
+\section{Reproducing the results}
+\textbf{Atlas.} In one folder, run \code{schottky\_without\_surfrec.in} first and then \code{schottky\_diode.in} in DeckBuild.
+
+\textbf{Graphs.} From the main project folder, run:
+\begin{lstlisting}[numbers=none]
+pip install -r scripts/requirements.txt
+python scripts/make_figures.py
+\end{lstlisting}
+The script reads the CSV files in the \code{data} folder.
+
+\textbf{Report.} From the \code{report} folder, run \code{pdflatex Schottky\_Diode\_Report.tex} twice.
+
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}\small
+\bibitem{sze} S.~M. Sze and K.~K. Ng, \textit{Physics of Semiconductor Devices}, 3rd ed. Wiley, 2007.
+\bibitem{neamen} D.~A. Neamen, \textit{Semiconductor Physics and Devices: Basic Principles}, 4th ed. McGraw-Hill, 2012.
+\bibitem{atlas} Silvaco, Inc., \textit{Atlas User's Manual}. Santa Clara, CA.
+\bibitem{devi} A.~V. Nandini Devi, P.~N. Sai Bhargav, S.~Khandelwal, V.~K. Gurugubelli and S.~Karmalkar, ``Numerical simulation and parameter extraction of pure thermionic emission across Schottky contacts,'' conference paper, 2022. \href{https://researchers.mq.edu.au/en/publications/numerical-simulation-and-parameter-extraction-of-pure-thermionic-/}{Abstract at the Macquarie University research portal.}
+\bibitem{arora} N.~D. Arora, J.~R. Hauser and D.~J. Roulston, ``Electron and hole mobilities in silicon as a function of concentration and temperature,'' \textit{IEEE Transactions on Electron Devices}, vol.~29, no.~2, pp.~292--295, 1982. \href{https://doi.org/10.1109/T-ED.1982.20698}{doi:10.1109/T-ED.1982.20698}
+\end{thebibliography}
+\end{document}

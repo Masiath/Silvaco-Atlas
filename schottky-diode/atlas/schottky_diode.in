@@ -1,0 +1,42 @@
+# Si Schottky diode: forward I-V (main result)
+go atlas
+title Si Schottky diode
+
+mesh space.mult=1.0
+x.mesh loc=0.0 spac=0.5
+x.mesh loc=2.0 spac=0.5
+y.mesh loc=0.0 spac=0.005
+y.mesh loc=0.3 spac=0.05
+y.mesh loc=2.0 spac=0.2
+
+region num=1 material=silicon
+
+electrode name=anode top
+electrode name=cathode bottom
+
+# n-type silicon with a heavily doped bottom layer
+doping uniform conc=5e16 n.type
+doping uniform conc=1e20 n.type y.min=1.7 y.max=2.0
+
+# Schottky anode: barrier is about 4.97 - 4.17 = 0.8 eV
+# surf.rec turns on finite surface recombination velocity
+contact name=anode workfun=4.97 surf.rec
+
+models conmob fldmob srh auger bgn print
+method newton trap maxtraps=10
+
+output con.band val.band
+solve init
+save outf=schottky_eq_sr.str
+
+# Forward bias
+log outf=schottky_forward_sr.log
+solve vanode=0.05 vstep=0.05 vfinal=1.0 name=anode
+log off
+
+tonyplot schottky_eq_sr.str
+tonyplot schottky_forward_sr.log
+
+# Old and new curves on one graph (needs schottky_forward.log in this folder)
+tonyplot -overlay schottky_forward.log schottky_forward_sr.log
+quit
