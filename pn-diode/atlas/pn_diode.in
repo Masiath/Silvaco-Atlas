@@ -1,0 +1,44 @@
+# Si PN junction diode: forward and reverse I-V
+go atlas
+
+title Si PN junction diode
+
+mesh space.mult=1.0
+x.mesh loc=0.0 spac=0.5
+x.mesh loc=1.0 spac=0.5
+y.mesh loc=0.0 spac=0.05
+y.mesh loc=0.5 spac=0.005
+y.mesh loc=2.0 spac=0.2
+
+region num=1 material=silicon
+
+electrode name=anode top
+electrode name=cathode bottom
+
+doping uniform conc=1e17 p.type y.min=0.0 y.max=0.5
+doping uniform conc=1e16 n.type y.min=0.5 y.max=2.0
+
+material material=silicon taun0=1e-7 taup0=1e-7
+models conmob fldmob consrh auger bgn print
+method newton trap maxtraps=10
+
+output con.band val.band e.field
+solve init
+save outf=pn_equilibrium.str
+
+# Forward bias
+log outf=pn_forward.log
+solve vanode=0.05 vstep=0.05 vfinal=1.0 name=anode
+log off
+save outf=pn_forward.str
+
+# Reverse bias (add "impact selb" above for breakdown study)
+solve init
+log outf=pn_reverse.log
+solve vanode=-0.1 vstep=-0.1 vfinal=-5.0 name=anode
+log off
+
+tonyplot pn_equilibrium.str
+tonyplot pn_forward.log
+tonyplot pn_reverse.log
+quit
