@@ -1,8 +1,8 @@
-# Silicon PN Junction Diode in Silvaco Atlas
+# Silicon PN junction diode in Silvaco Atlas
 
 Author: Masiath Ibna Jamil
 
-This project simulates a silicon PN junction diode in Silvaco Atlas. It covers the forward I-V curve from 0 to 1 V, the reverse current from 0 to -5 V, and the bands, field and carriers at 0 V. Each main result is checked against a hand calculation.
+This project simulates a silicon PN junction diode in Silvaco Atlas. It covers the forward I-V curve from 0 to 1 V, the reverse current from 0 to -5 V, and the bands, field and carriers at 0 V. Several of the results are checked against hand calculations.
 
 Software: Atlas 5.26.1.R.
 
@@ -32,7 +32,7 @@ Atlas gives current per micron of width in the third dimension. All currents bel
 | Reverse current at -1 V | 3.1 fA | about 7 fA (generation estimate) |
 | Reverse current at -5 V | 9.3 fA | |
 
-* The hand calculations use ni = 1.45×10¹⁰ cm⁻³ and ignore bandgap narrowing. The I0 estimate also assumes mobilities of about 800 cm²/V·s for electrons on the p side and 400 cm²/V·s for holes on the n side. Treat it as a check of the order of magnitude, not an exact match. The generation estimate uses the depletion width at -1 V and a lifetime of about 83 ns, which is what consrh gives at 1×10¹⁶ cm⁻³.
+* The hand calculations use ni = 1.45×10¹⁰ cm⁻³ and ignore bandgap narrowing. The I0 estimate also assumes mobilities of about 800 cm²/V·s for electrons on the p side and 400 cm²/V·s for holes on the n side. It is an order of magnitude check, not an exact match. The generation estimate uses the depletion width at -1 V and a lifetime of about 83 ns, which is what consrh gives at 1×10¹⁶ cm⁻³.
 * Below about 0.3 V the ideality factor rises to 1.3 to 1.6. Recombination in the depletion region adds current there.
 * Above about 0.65 V the ideality factor climbs again. By about 0.70 V the injected hole density on the n side reaches the donor level, so the diode enters high injection. The resistance of the neutral regions also limits the current at the top of the sweep.
 * The reverse current grows with reverse voltage instead of saturating. This fits generation current in a widening depletion region. The small steps in the curve are probably from the coarse mesh on the n side.
@@ -51,7 +51,7 @@ The other graphs are in `figures/plots/`.
 
 ## Tonyplot screenshots
 
-These are screenshots taken straight from Tonyplot, before any Python processing. Atlas gives the cathode current, which has the opposite sign to the anode current in the CSV files and in the Python graphs. That is why the forward current is negative in the first screenshot.
+These come straight from Tonyplot, before any Python processing. Atlas reports the cathode current, which has the opposite sign to the anode current in the CSV files and the Python graphs, so the forward current is negative in the first screenshot.
 
 ![Forward I-V from pn_forward.log](figures/atlas-screenshots/1_forward_IV_tonyplot.png)
 
@@ -75,9 +75,9 @@ These are screenshots taken straight from Tonyplot, before any Python processing
 
 ## How to run
 
-**Atlas:** open `atlas/pn_diode.in` in DeckBuild and run it. It writes `pn_equilibrium.str`, `pn_forward.log`, `pn_forward.str` and `pn_reverse.log`.
+To run the deck, open `atlas/pn_diode.in` in DeckBuild and run it. It writes `pn_equilibrium.str`, `pn_forward.log`, `pn_forward.str` and `pn_reverse.log`.
 
-**Graphs:**
+To make the graphs:
 
 ```bash
 pip install -r scripts/requirements.txt
